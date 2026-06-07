@@ -1,0 +1,31 @@
+name: Run BDD Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Start Notes API server
+        run: |
+          uvicorn main:app --host 127.0.0.1 --port 8000 &
+          sleep 3
+
+      - name: Run BDD tests
+        run: behave features/notes.feature
